@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#244b3c">
+<meta name="description" content="ภูมิใจ ผลไม้กล่อง ร้านผลไม้สดพร้อมทาน">
+<link rel="manifest" href="manifest.webmanifest">
+<title>ภูมิใจ ผลไม้กล่อง</title>
+<style>
+:root{--green:#244b3c;--green2:#3e7058;--cream:#f7f5ed;--ink:#24332b;--muted:#758078;--line:#e5e9e2;--white:#fff;--gold:#d7b66b}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans Thai",sans-serif}
+header{background:var(--green);color:white;padding:22px 18px 26px;border-radius:0 0 25px 25px}
+.wrap{max-width:980px;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{display:flex;align-items:center;gap:12px}.logo{width:48px;height:48px;border-radius:16px;background:#ffffff20;display:grid;place-items:center;font-size:25px}
+h1{font-size:21px;margin:0}header p{margin:5px 0 0;color:#dbe7df;font-size:13px}.pill{border:1px solid #ffffff55;background:#ffffff12;color:white;border-radius:99px;padding:8px 12px;font-size:12px}
+main{padding:18px}.intro{display:flex;justify-content:space-between;align-items:end;margin:8px 0 15px;gap:12px}.intro h2{font-size:19px;margin:0}.muted{color:var(--muted);font-size:13px}
+.tabs{display:flex;gap:8px;overflow:auto;padding:2px 0 12px}.tab{border:1px solid var(--line);background:white;color:var(--ink);border-radius:99px;padding:8px 14px;white-space:nowrap}.tab.active{background:var(--green);color:white;border-color:var(--green)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.product{background:white;border:1px solid var(--line);border-radius:18px;overflow:hidden}.photo{height:125px;background:#edf1e9;display:grid;place-items:center;color:#9ba99d;font-size:32px}.photo img{width:100%;height:100%;object-fit:cover}.pbody{padding:12px}.pname{font-weight:700}.price{color:var(--green2);font-weight:750;margin-top:4px}.add{margin-top:10px;width:100%;border:0;border-radius:11px;background:#eaf1eb;color:var(--green);font-weight:700;padding:10px}
+.panel{background:white;border:1px solid var(--line);border-radius:18px;padding:15px;margin-top:16px}.panel h3{margin:0 0 10px;font-size:16px}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.cartline{padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}.qty button{border:1px solid var(--line);background:white;border-radius:8px;padding:4px 9px}.total{font-weight:800;font-size:18px}.primary{background:var(--green);color:white;border:0;border-radius:12px;padding:12px 15px;font-weight:750;width:100%;margin-top:12px}.secondary{background:#edf2ed;color:var(--green);border:0;border-radius:10px;padding:9px 12px;font-weight:650}.admin{display:none}.admin.show{display:block}.field{display:grid;gap:5px;margin:9px 0}.field label{font-size:13px;color:var(--muted)}input,select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px;background:white;font:inherit;color:var(--ink)}.admin-actions{display:flex;gap:8px;flex-wrap:wrap}.danger{background:#fff0ed;color:#a33;border:0;border-radius:10px;padding:9px 12px}.empty{text-align:center;padding:25px 10px;color:var(--muted);background:white;border:1px dashed #cfd8cf;border-radius:16px;grid-column:1/-1}.foot{text-align:center;color:var(--muted);font-size:12px;padding:25px 10px}.small{font-size:12px;color:var(--muted);line-height:1.6}
+@media(min-width:650px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.photo{height:160px}main{padding:24px 18px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <div class="top"><div class="brand"><div class="logo">🍍</div><div><h1>ภูมิใจ ผลไม้กล่อง</h1><p>ผลไม้สด ปอกใหม่ พร้อมทาน</p></div></div><button class="pill" id="adminToggle">⚙ หลังร้าน</button></div>
+</div></header>
+<main class="wrap">
+ <div class="intro"><div><h2>เลือกความสดได้เลย</h2><div class="muted">เลือกสินค้าและจำนวนที่ต้องการ</div></div><span class="muted" id="itemCount">0 รายการ</span></div>
+ <div class="tabs" id="categories"></div>
+ <section class="grid" id="products"></section>
+ <section class="panel"><div class="row"><h3>🛒 รายการสั่งซื้อ</h3><button class="secondary" id="clearCart">ล้างตะกร้า</button></div><div id="cart"><div class="muted">ยังไม่มีสินค้าในตะกร้า</div></div><div class="row" style="margin-top:12px"><span>ยอดรวม</span><span class="total" id="total">฿0</span></div>
+<div class="field"><label>วิธีชำระเงิน</label>
+<select id="payment"><option value="โอนผ่าน QR พร้อมเพย์">โอนผ่าน QR พร้อมเพย์</option><option value="เงินสดตอนรับสินค้า">เงินสดตอนรับสินค้า</option></select></div>
+<div id="qrPayment" class="panel" style="display:block;margin:10px 0;background:#fbfcf9">
+ <h3>สแกนจ่ายผ่าน PromptPay</h3>
+ <img src="./promptpay-qr.png" alt="QR พร้อมเพย์ ภูมิใจ ผลไม้กล่อง" style="display:block;width:min(100%,300px);height:auto;margin:10px auto;border-radius:8px">
+ <div class="small">กรุณาตรวจสอบชื่อผู้รับเงินให้ตรงกับร้านก่อนยืนยันการโอน และระบุยอดตามสรุปคำสั่งซื้อ</div>
+</div>
+<div class="field"><label>ชื่อลูกค้า</label><input id="customer" placeholder="ชื่อผู้สั่งซื้อ"></div><div class="field"><label>เบอร์ติดต่อ (ถ้ามี)</label><input id="phone" inputmode="tel" placeholder="เบอร์โทรศัพท์"></div><div class="field"><label>หมายเหตุ / วิธีรับสินค้า</label><textarea id="note" rows="2" placeholder="เช่น มารับที่ร้าน หรือรายละเอียดเพิ่มเติม"></textarea></div><button class="primary" id="sendOrder">ส่งรายการสั่งซื้อผ่าน LINE</button><div class="small">เมื่อกดปุ่ม ระบบจะเปิด LINE พร้อมข้อความสรุปออเดอร์ ลูกค้าตรวจสอบและกดส่งอีกครั้ง</div></section>
+ <section class="panel admin" id="admin"><h3>⚙ จัดการร้านออนไลน์</h3>
+<div id="connectionState" class="small">กำลังเตรียมเชื่อมต่อฐานข้อมูล...</div>
+<div id="adminLogin" style="border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0">
+ <b>เข้าสู่ระบบเจ้าของร้าน</b>
+ <div class="field"><label>อีเมลเจ้าของร้าน</label><input id="adminEmail" type="email" autocomplete="username" placeholder="อีเมลที่สมัครใน Supabase"></div>
+ <div class="field"><label>รหัสผ่าน</label><input id="adminPassword" type="password" autocomplete="current-password" placeholder="รหัสผ่าน"></div>
+ <div class="admin-actions"><button class="primary" style="width:auto;margin:0" id="loginBtn">เข้าสู่ระบบ</button><button class="secondary" id="logoutBtn">ออกจากระบบ</button></div>
+ <div class="small" id="authMessage">สร้างบัญชีเจ้าของร้านใน Supabase Authentication ก่อนใช้งาน</div>
+</div><p class="small">เมื่อเชื่อมฐานข้อมูลสำเร็จ สินค้าและออเดอร์จะอ่าน/บันทึกออนไลน์ได้ตามสิทธิ์เจ้าของร้าน</p><div class="field"><label>ชื่อสินค้า</label><input id="newName" placeholder="เช่น มะม่วงสด"></div><div class="field"><label>ราคา (บาท)</label><input id="newPrice" type="number" min="0" placeholder="30"></div><div class="field"><label>หมวดหมู่</label><input id="newCat" placeholder="ผลไม้สด"></div><div class="field"><label>รูปสินค้า</label><input id="newImage" type="file" accept="image/*"></div><div class="admin-actions"><button class="primary" style="width:auto;margin:0" id="saveProduct">เพิ่มสินค้า</button><button class="secondary" id="exportData">สำรองรายการสินค้า</button><label class="secondary" style="cursor:pointer">นำเข้ารายการ<input id="importData" type="file" accept="application/json" hidden></label></div><div id="adminList" style="margin-top:12px"></div>
+<hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+<div class="row"><h3>📦 ออเดอร์ล่าสุด</h3><button class="secondary" id="refreshOrders">รีเฟรช</button></div>
+<div id="ordersList" class="small">เข้าสู่ระบบเพื่อดูออเดอร์</div>
+</section>
+ <div class="foot">ภูมิใจ ผลไม้กล่อง · ขอบคุณที่อุดหนุนร้านของเราครับ 💚</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./supabase-config.js"></script>
+<script>
+const KEY='phumjai_products_v1';
+const sbClient = window.supabase && window.PHUMJAI_SUPABASE
+ ? window.supabase.createClient(window.PHUMJAI_SUPABASE.url, window.PHUMJAI_SUPABASE.publishableKey)
+ : null;
+let onlineReady=false, storeAdmin=false, currentUser=null;
+async function checkConnection(){
+ const el=$('connectionState');
+ if(!sbClient){el.textContent='ไม่พบ Supabase SDK หรือ config';return}
+ const {error}=await sbClient.from('products').select('id').limit(1);
+ if(error){el.textContent='ยังเชื่อมฐานข้อมูลไม่ได้: '+error.message+' | ตรวจว่าได้รัน supabase/schema.sql แล้วหรือยัง';return}
+ onlineReady=true;el.textContent='เชื่อมต่อฐานข้อมูลออนไลน์แล้ว ✓';
+ await loadOnlineProducts();
+}
+async function loadOnlineProducts(){
+ if(!sbClient||!onlineReady)return;
+ const {data,error}=await sbClient.from('products').select('*').eq('is_available',true).order('sort_order').order('created_at');
+ if(error){$('connectionState').textContent='อ่านสินค้าไม่ได้: '+error.message;return}
+ products=(data||[]).map(p=>({id:p.id,name:p.name,price:Number(p.price),cat:p.category,image:p.image_url||'',description:p.description||''}));
+ render();
+}
+async function refreshAuth(){
+ if(!sbClient)return;
+ const {data}=await sbClient.auth.getSession();currentUser=data.session?.user||null;
+ if(!currentUser){storeAdmin=false;$('authMessage').textContent='ยังไม่ได้เข้าสู่ระบบ';$('adminList').textContent='เข้าสู่ระบบเจ้าของร้านเพื่อจัดการสินค้า';return}
+ const {data:admin,error}=await sbClient.from('admin_users').select('user_id').eq('user_id',currentUser.id).maybeSingle();
+ storeAdmin=!!admin&&!error;
+ $('authMessage').textContent=storeAdmin?'เข้าสู่ระบบเจ้าของร้านแล้ว':'บัญชีนี้ยังไม่ได้รับสิทธิ์เจ้าของร้านใน admin_users';
+ $('adminList').textContent=storeAdmin?'กำลังโหลดรายการสินค้า...':'ยังไม่มีสิทธิ์จัดการร้าน';
+ if(storeAdmin){await loadAdminProducts();await loadOrders()}
+}
+async function loadAdminProducts(){
+ if(!storeAdmin)return;
+ const {data,error}=await sbClient.from('products').select('*').order('created_at',{ascending:false});
+ if(error){$('adminList').textContent=error.message;return}
+ $('adminList').innerHTML=(data||[]).map(p=>`<div class="row cartline"><span>${esc(p.name)} · ${money(p.price)} ${p.is_available?'':'(ปิดขาย)'}</span><span><button class="secondary" data-toggle="${p.id}" data-live="${p.is_available}">${p.is_available?'ปิดขาย':'เปิดขาย'}</button> <button class="danger" data-del-online="${p.id}">ลบ</button></span></div>`).join('')||'ยังไม่มีสินค้า';
+ document.querySelectorAll('[data-toggle]').forEach(b=>b.onclick=async()=>{await sbClient.from('products').update({is_available:b.dataset.live!=='true',updated_at:new Date().toISOString()}).eq('id',b.dataset.toggle);await loadAdminProducts();await loadOnlineProducts()});
+ document.querySelectorAll('[data-del-online]').forEach(b=>b.onclick=async()=>{if(confirm('ลบสินค้านี้ใช่ไหม?')){await sbClient.from('products').delete().eq('id',b.dataset.delOnline);await loadAdminProducts();await loadOnlineProducts()}});
+}
+async function loadOrders(){
+ if(!storeAdmin)return;
+ const {data,error}=await sbClient.from('orders').select('*').order('created_at',{ascending:false}).limit(30);
+ if(error){$('ordersList').textContent='อ่านออเดอร์ไม่ได้: '+error.message;return}
+ $('ordersList').innerHTML=(data||[]).map(o=>`<div class="cartline"><b>#${o.order_number} · ${esc(o.customer_name)}</b><br>${esc(o.payment_method)} · ${money(o.total)} · ${esc(o.status)}<br><span class="muted">${new Date(o.created_at).toLocaleString('th-TH')}</span><br>${(o.items||[]).map(i=>esc(i.name)+' × '+i.quantity).join(', ')}</div>`).join('')||'ยังไม่มีออเดอร์';
+}
+
+let products=JSON.parse(localStorage.getItem(KEY)||'[]'), cart={}, active='ทั้งหมด';
+const $=id=>document.getElementById(id), money=n=>'฿'+Number(n||0).toLocaleString('th-TH');
+function persist(){localStorage.setItem(KEY,JSON.stringify(products));render()}
+function cats(){let cs=['ทั้งหมด',...new Set(products.map(p=>p.cat||'อื่นๆ'))];$('categories').innerHTML=cs.map(c=>`<button class="tab ${active===c?'active':''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');document.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{active=b.dataset.cat;render()})}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){cats();let list=products.filter(p=>active==='ทั้งหมด'||(p.cat||'อื่นๆ')===active);$('products').innerHTML=list.length?list.map(p=>`<article class="product"><div class="photo">${p.image?`<img src="${p.image}" alt="">`:'🍉'}</div><div class="pbody"><div class="pname">${esc(p.name)}</div><div class="price">${money(p.price)}</div><button class="add" data-add="${p.id}">＋ เพิ่มลงตะกร้า</button></div></article>`).join(''):'<div class="empty">ยังไม่มีสินค้าในหน้าร้าน<br><span class="small">เจ้าของร้านสามารถเพิ่มสินค้าได้จากเมนู “หลังร้าน”</span></div>';
+document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{cart[b.dataset.add]=(cart[b.dataset.add]||0)+1;renderCart()});renderCart();renderAdmin()}
+function renderCart(){let entries=Object.entries(cart).filter(([id,q])=>q>0&&products.some(p=>p.id===id));let count=entries.reduce((a,[,q])=>a+q,0),sum=0;$('itemCount').textContent=count+' ชิ้น';$('cart').innerHTML=entries.length?entries.map(([id,q])=>{let p=products.find(x=>x.id===id);sum+=p.price*q;return `<div class="row cartline"><div>${esc(p.name)}<br><span class="muted">${money(p.price)} × ${q}</span></div><div class="qty"><button data-dec="${id}">−</button> ${q} <button data-inc="${id}">＋</button></div></div>`}).join(''):'<div class="muted">ยังไม่มีสินค้าในตะกร้า</div>';$('total').textContent=money(sum);document.querySelectorAll('[data-dec]').forEach(b=>b.onclick=()=>{cart[b.dataset.dec]--;renderCart()});document.querySelectorAll('[data-inc]').forEach(b=>b.onclick=()=>{cart[b.dataset.inc]++;renderCart()})}
+function renderAdmin(){$('adminList').innerHTML=products.length?products.map(p=>`<div class="row cartline"><span>${esc(p.name)} · ${money(p.price)}</span><button class="danger" data-del="${p.id}">ลบ</button></div>`).join(''):'<div class="muted">ยังไม่มีสินค้า</div>';document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{products=products.filter(p=>p.id!==b.dataset.del);delete cart[b.dataset.del];persist()})}
+$('adminToggle').onclick=()=>$('admin').classList.toggle('show');
+$('saveProduct').onclick=async()=>{let name=$('newName').value.trim(),price=Number($('newPrice').value),cat=$('newCat').value.trim()||'ผลไม้สด',file=$('newImage').files[0];if(!name||!Number.isFinite(price)||price<0){alert('กรอกชื่อสินค้าและราคาก่อนครับ');return}let add=async image=>{
+ if(sbClient&&onlineReady){
+   if(!storeAdmin){alert('กรุณาเข้าสู่ระบบเจ้าของร้านก่อน');return}
+   let imageUrl=null;
+   if(file){
+     const ext=(file.name.split('.').pop()||'jpg').toLowerCase(),path=`${crypto.randomUUID()}.${ext}`;
+     const up=await sbClient.storage.from('product-images').upload(path,file,{upsert:false});
+     if(up.error){alert('อัปโหลดรูปไม่สำเร็จ: '+up.error.message);return}
+     imageUrl=sbClient.storage.from('product-images').getPublicUrl(path).data.publicUrl;
+   }
+   const {error}=await sbClient.from('products').insert({name,price,category:cat,image_url:imageUrl,is_available:true});
+   if(error){alert('บันทึกสินค้าไม่สำเร็จ: '+error.message);return}
+   await loadOnlineProducts();await loadAdminProducts();
+ }else{products.push({id:crypto.randomUUID(),name,price,cat,image});persist()}
+ $('newName').value='';$('newPrice').value='';$('newCat').value='';$('newImage').value='';
+};if(file){let r=new FileReader();r.onload=()=>add(r.result);r.readAsDataURL(file)}else add('')};
+$('payment').onchange=()=>{$('qrPayment').style.display=$('payment').value==='โอนผ่าน QR พร้อมเพย์'?'block':'none'};
+$('clearCart').onclick=()=>{cart={};renderCart()};
+$('sendOrder').onclick=async()=>{let entries=Object.entries(cart).filter(([id,q])=>q>0&&products.some(p=>p.id===id));if(!entries.length){alert('กรุณาเลือกสินค้าก่อนครับ');return}let lines=entries.map(([id,q])=>{let p=products.find(x=>x.id===id);return `- ${p.name} x ${q} = ${money(p.price*q)}`});let sum=entries.reduce((s,[id,q])=>s+products.find(p=>p.id===id).price*q,0);let payment=$('payment').value==='โอนผ่าน QR พร้อมเพย์'?'promptpay':'cash';
+ if(sbClient&&onlineReady){
+   const payload=entries.map(([id,q])=>({product_id:id,quantity:q}));
+   const {error}=await sbClient.rpc('create_store_order',{p_customer_name:$('customer').value.trim()||'ลูกค้า',p_customer_phone:$('phone').value.trim(),p_note:$('note').value.trim(),p_payment_method:payment,p_items:payload});
+   if(error){alert('บันทึกออเดอร์ออนไลน์ไม่สำเร็จ: '+error.message);return}
+ }
+ let msg=`ออเดอร์ร้านภูมิใจ ผลไม้กล่อง\nชื่อลูกค้า: ${$('customer').value||'-'}\nเบอร์โทร: ${$('phone').value||'-'}\n${lines.join('\n')}\nยอดรวม: ${money(sum)}\nวิธีชำระเงิน: ${$('payment').value}\nหมายเหตุ: ${$('note').value||'-'}`;location.href='https://line.me/R/msg/text/?'+encodeURIComponent(msg)};
+$('exportData').onclick=()=>{let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(products,null,2)],{type:'application/json'}));a.href=u;a.download='phumjai-products.json';a.click();URL.revokeObjectURL(u)};
+$('importData').onchange=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let v=JSON.parse(r.result);if(!Array.isArray(v))throw 0;products=v;persist();alert('นำเข้ารายการแล้ว')}catch{alert('ไฟล์ไม่ถูกต้อง')}};r.readAsText(f)};
+$('loginBtn').onclick=async()=>{if(!sbClient){alert('ยังไม่ได้ตั้งค่า Supabase');return}const {error}=await sbClient.auth.signInWithPassword({email:$('adminEmail').value,password:$('adminPassword').value});if(error){$('authMessage').textContent=error.message;return}await refreshAuth()};
+$('logoutBtn').onclick=async()=>{if(sbClient)await sbClient.auth.signOut();await refreshAuth()};
+$('refreshOrders').onclick=loadOrders;
+render();
+if(sbClient){checkConnection().then(refreshAuth);sbClient.auth.onAuthStateChange(()=>setTimeout(refreshAuth,0))}
+if('serviceWorker'in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js');
+</script>
+</body></html>

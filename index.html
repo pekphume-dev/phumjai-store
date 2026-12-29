@@ -104,10 +104,63 @@ async function loadAdminProducts(){
  document.querySelectorAll('[data-del-online]').forEach(b=>b.onclick=async()=>{if(confirm('ลบสินค้านี้ใช่ไหม?')){const {error}=await sbClient.from('products').delete().eq('id',b.dataset.delOnline);if(error){alert('ลบสินค้าไม่สำเร็จ: '+error.message);return}await loadAdminProducts();await loadOnlineProducts()}});
 }
 async function loadOrders(){
+ 
+async function loadOrders(){
  if(!storeAdmin)return;
- const {data,error}=await sbClient.from('orders').select('*').order('created_at',{ascending:false}).limit(30);
- if(error){$('ordersList').textContent='อ่านออเดอร์ไม่ได้: '+error.message;return}
- $('ordersList').innerHTML=(data||[]).map(o=>`<div class="cartline"><b>#${o.order_number} · ${esc(o.customer_name)}</b><br>${esc(o.payment_method)} · ${money(o.total)} · ${esc(o.status)}<br><span class="muted">${new Date(o.created_at).toLocaleString('th-TH')}</span><br>${(o.items||[]).map(i=>esc(i.name)+' × '+i.quantity).join(', ')}</div>`).join('')||'ยังไม่มีออเดอร์';
+
+ const {data,error}=await sbClient
+  .from('orders')
+  .select('*')
+  .order('created_at',{ascending:false})
+  .limit(30);
+
+ if(error){
+  $('ordersList').textContent='อ่านออเดอร์ไม่ได้: '+error.message;
+  return;
+ }
+
+ $('ordersList').innerHTML=(data||[]).map(o=>`
+  <div class="cartline">
+   <b>#${o.order_number} · ${esc(o.customer_name)}</b><br>
+   ${esc(o.payment_method)} · ${money(o.total)} · ${esc(o.status)}<br>
+   <span class="muted">${new Date(o.created_at).toLocaleString('th-TH')}</span><br>
+   ${(o.items||[]).map(i=>esc(i.name)+' × '+i.quantity).join(', ')}
+   ${o.status==='new'?`
+    <br><button class="primary" style="width:auto" onclick="confirmOrder('${o.id}')">✓ ยืนยันออเดอร์</button>
+   `:''}
+   ${o.confirmed_at?`
+    <br><span class="muted">ยืนยันเมื่อ: ${new Date(o.confirmed_at).toLocaleString('th-TH')}</span>
+   `:''}
+  </div>
+ `).join('')||'ยังไม่มีออเดอร์';
+}
+
+
+async function confirmOrder(id){
+ if(!storeAdmin){
+  alert('ไม่มีสิทธิ์ยืนยันออเดอร์');
+  return;
+ }
+
+ if(!confirm('ยืนยันรับออเดอร์นี้ใช่ไหม?'))return;
+
+ const {data,error}=await sbClient.rpc('confirm_store_order',{
+  p_order_id:id
+ });
+
+ if(error){
+  alert('ยืนยันออเดอร์ไม่สำเร็จ: '+error.message);
+  return;
+ }
+
+ if(data!==true){
+  alert('ออเดอร์นี้ถูกดำเนินการไปแล้ว หรือไม่อยู่ในสถานะใหม่');
+  await loadOrders();
+  return;
+ }
+
+ alert('ยืนยันออเดอร์เรียบร้อยแล้ว');
+ await loadOrders();
 }
 
 let products=JSON.parse(localStorage.getItem(KEY)||'[]'), cart={}, active='ทั้งหมด';
